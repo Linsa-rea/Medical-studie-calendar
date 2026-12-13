@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7c3aed"><meta name="description" content="ปฏิทินตารางเรียนและสอบ">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My Med Calendar</title>
+<style>
+:root{--bg:#faf8ff;--card:#fff;--ink:#282238;--muted:#777187;--line:#eee9f5;--purple:#7c3aed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#7c3aed,#b76de5);color:white;border-radius:0 0 24px 24px}
+h1{font-size:22px;margin:0 0 5px}.sub{opacity:.9;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 14px}
+button{border:0;border-radius:12px;padding:10px 13px;background:#eee7fb;color:#4c258e;font-weight:650;font-size:14px}
+.month{font-size:19px;font-weight:750}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.week div{text-align:center;color:var(--muted);font-size:12px;padding:6px 0}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:66px;padding:7px 5px;text-align:left;color:var(--ink);position:relative}
+.day.dim{opacity:.35}.day.today{outline:2px solid var(--purple)}.day.selected{background:#f1eaff;border-color:#9b6df2}
+.num{font-size:13px;font-weight:700}.dots{display:flex;gap:3px;margin-top:7px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%}.Patient\\ Safety{background:#0d9488}.EBM{background:#8b5cf6}.Exam{background:#e45b79}.Other{background:#d99b24}.MD{background:#3984d6}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:16px;box-shadow:0 5px 20px #32204d0a}
+.panel h2{font-size:17px;margin:0 0 12px}.event{padding:11px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.event:first-of-type{border-top:0}.tag{font-size:11px;font-weight:700;border-radius:20px;padding:4px 8px;height:max-content;background:#f1eaff;color:#5b319b;white-space:nowrap}
+.event strong{display:block;font-size:14px}.time{font-size:12px;color:var(--muted);margin-top:3px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:12px 2px}
+.note{font-size:12px;line-height:1.6;color:var(--muted);margin:12px 2px}
+.install{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px;font-size:13px;line-height:1.5}
+@media(min-width:600px){.day{min-height:82px;padding:9px}.num{font-size:14px}}
+</style></head><body>
+<header><h1>My Med Calendar ✨</h1><div class="sub">ตารางเรียน · สอบ · กิจกรรม | ธ.ค. 2026 – มี.ค. 2027</div></header>
+<main>
+<div class="toolbar"><button id="prev">‹ ก่อนหน้า</button><div class="month" id="month"></div><button id="next">ถัดไป ›</button></div>
+<div class="week"><div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div></div>
+<div class="days" id="days"></div>
+<div class="legend"><span>🟣 EBM</span><span>🟢 Patient Safety</span><span>🌸 สอบ</span><span>🟡 กิจกรรม</span><span>🔵 3MD</span></div>
+<section class="panel"><h2 id="selectedTitle">เลือกวันที่เพื่อดูรายละเอียด</h2><div id="eventList"></div></section>
+<div class="install"><b>📲 เพิ่มไว้หน้า Home Screen</b><br>หลังนำเว็บนี้ขึ้นโฮสต์ผ่าน HTTPS แล้ว เปิดด้วย Chrome → กด ⋮ → <b>Install app</b> หรือ <b>Add to Home screen</b></div>
+<p class="note">หมายเหตุ: ตารางนี้รวบรวมจากข้อมูลที่คุยกันก่อนหน้า วันที่ 3 ก.พ. มีเวลา Patient Safety และ EBM ซ้อนกัน 13:00 น. กรุณาตรวจสอบกับประกาศต้นทางอีกครั้ง ส่วนกิจกรรมที่ไม่ระบุเวลาแสดงเป็นทั้งวัน</p>
+</main>
+<script>
+const events = [{"date": "2026-12-14", "start": "08:30", "end": "09:00", "type": "3MD", "title": "Orientation (ตามประกาศ 3MD)"}, {"date": "2026-12-14", "start": "09:00", "end": "12:00", "type": "EBM", "title": "Introduction to EBM and Reading"}, {"date": "2026-12-17", "start": "09:00", "end": "12:00", "type": "EBM", "title": "Types of Medical Study & Generate Clinical Question"}, {"date": "2026-12-22", "start": "09:00", "end": "12:00", "type": "EBM", "title": "Searching"}, {"date": "2026-12-23", "start": "09:00", "end": "10:00", "type": "Patient Safety", "title": "GI"}, {"date": "2026-12-23", "start": "10:30", "end": "11:30", "type": "Patient Safety", "title": "Skin"}, {"date": "2026-12-23", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Review Statistic"}, {"date": "2026-12-24", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Research Medical Ethics & Recap"}, {"date": "2026-12-28", "start": "15:00", "end": "16:00", "type": "Patient Safety", "title": "Hematology"}, {"date": "2026-12-29", "start": "10:30", "end": "11:30", "type": "Patient Safety", "title": "Psychiatry"}, {"date": "2026-12-30", "start": "13:00", "end": "14:00", "type": "Patient Safety", "title": "Cardiovascular"}, {"date": "2027-01-05", "start": "09:00", "end": "12:00", "type": "EBM", "title": "Mini Journal Club"}, {"date": "2027-01-05", "start": "13:00", "end": "14:00", "type": "Patient Safety", "title": "Nephro-Urology"}, {"date": "2027-01-05", "start": "14:30", "end": "15:30", "type": "Patient Safety", "title": "Surgery"}, {"date": "2027-01-11", "start": "", "end": "", "type": "Exam", "title": "EBM Mid-block"}, {"date": "2027-01-12", "start": "09:00", "end": "10:00", "type": "Patient Safety", "title": "Respiratory"}, {"date": "2027-01-12", "start": "10:30", "end": "11:30", "type": "Patient Safety", "title": "ENT"}, {"date": "2027-01-12", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Risk and Harm"}, {"date": "2027-01-13", "start": "", "end": "", "type": "Other", "title": "Mini-elective / Syringe (13–18 Jan)"}, {"date": "2027-01-18", "start": "", "end": "", "type": "Other", "title": "Mini-elective / Syringe (วันสุดท้าย)"}, {"date": "2027-01-18", "start": "", "end": "", "type": "Other", "title": "Formative OSCE อาจจัด 18–19 Jan"}, {"date": "2027-01-19", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Prognostic Study"}, {"date": "2027-01-20", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Treatment Critical Appraisal"}, {"date": "2027-01-21", "start": "09:00", "end": "12:00", "type": "EBM", "title": "Diagnostic Test Critical Appraisal"}, {"date": "2027-01-26", "start": "09:00", "end": "10:00", "type": "Patient Safety", "title": "Musculoskeletal"}, {"date": "2027-01-26", "start": "10:30", "end": "11:30", "type": "Patient Safety", "title": "Rheumatology"}, {"date": "2027-01-28", "start": "09:00", "end": "12:00", "type": "Exam", "title": "Symptomatology Mid-block"}, {"date": "2027-01-28", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Systematic Review"}, {"date": "2027-02-02", "start": "13:00", "end": "14:00", "type": "Patient Safety", "title": "Neurology"}, {"date": "2027-02-03", "start": "13:00", "end": "14:00", "type": "Patient Safety", "title": "Infectious"}, {"date": "2027-02-03", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Debase (สะกดตามตารางต้นทาง)"}, {"date": "2027-02-08", "start": "09:00", "end": "11:00", "type": "Exam", "title": "Patient Safety Final"}, {"date": "2027-02-08", "start": "13:00", "end": "16:00", "type": "EBM", "title": "Resuscitation of Journal Club"}, {"date": "2027-02-09", "start": "10:00", "end": "11:00", "type": "Patient Safety", "title": "Endocrine"}, {"date": "2027-02-11", "start": "09:00", "end": "16:00", "type": "EBM", "title": "Journal Club"}, {"date": "2027-02-15", "start": "09:00", "end": "13:00", "type": "Exam", "title": "EBM Final"}, {"date": "2027-02-17", "start": "13:00", "end": "14:00", "type": "Patient Safety", "title": "OB-GYN"}, {"date": "2027-03-01", "start": "", "end": "", "type": "Exam", "title": "Intro Med Final (ไม่ระบุเวลา)"}, {"date": "2027-03-03", "start": "13:00", "end": "14:30", "type": "Exam", "title": "MEQ Final"}, {"date": "2027-03-05", "start": "08:00", "end": "16:00", "type": "Exam", "title": "Intro Med Final OSCE"}, {"date": "2027-03-09", "start": "", "end": "", "type": "Exam", "title": "Comprehensive 3 (ไม่ระบุเวลา; ต้องอยู่ในห้องอย่างน้อย 2 ชม.)"}, {"date": "2027-03-10", "start": "", "end": "", "type": "Other", "title": "Comprehensive review"}, {"date": "2027-03-11", "start": "", "end": "", "type": "Other", "title": "Comprehensive review"}, {"date": "2027-03-12", "start": "", "end": "", "type": "Other", "title": "Make-up"}];
+const types={"Patient Safety":"#0d9488","EBM":"#8b5cf6","Exam":"#e45b79","Other":"#d99b24","3MD":"#3984d6"};
+let year=2026, month=11, selected=null;
+const $=id=>document.getElementById(id);
+const monthNames=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const pad=n=>String(n).padStart(2,"0"), key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+function render(){
+ $("month").textContent=monthNames[month]+" "+(year+543);
+ const first=new Date(year,month,1).getDay(), count=new Date(year,month+1,0).getDate();
+ const prevCount=new Date(year,month,0).getDate(); let cells="";
+ for(let i=0;i<42;i++){
+  let d, yy=year, mm=month, dim=false;
+  if(i<first){d=prevCount-first+i+1;mm--;dim=true;if(mm<0){mm=11;yy--}}
+  else if(i>=first+count){d=i-first-count+1;mm++;dim=true;if(mm>11){mm=0;yy++}}
+  else d=i-first+1;
+  const k=key(yy,mm,d), list=events.filter(e=>e.date===k);
+  const dots=list.slice(0,4).map(e=>`<i class="dot" style="background:${types[e.type]||'#aaa'}"></i>`).join("");
+  cells+=`<button class="day ${dim?'dim':''} ${selected===k?'selected':''}" data-date="${k}"><div class="num">${d}</div><div class="dots">${dots}</div></button>`;
+ }
+ $("days").innerHTML=cells;
+ $("days").querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.date;render();showEvents()});
+ if(!selected) {selected=key(year,month,1);showEvents()}
+}
+function showEvents(){
+ const list=events.filter(e=>e.date===selected);
+ const [y,m,d]=selected.split("-").map(Number);
+ $("selectedTitle").textContent=`${d} ${monthNames[m-1]} ${y+543}`;
+ $("eventList").innerHTML=list.length?list.map(e=>{
+  const time=e.start?(e.start+"–"+e.end):"ไม่ระบุเวลา / ทั้งวัน";
+  return `<div class="event"><span class="tag" style="background:${types[e.type]}20;color:${types[e.type]}">${e.type}</span><div><strong>${e.title}</strong><div class="time">${time}</div></div></div>`;
+ }).join(""):'<div class="time">ไม่มีรายการในวันนี้ 🌿</div>';
+}
+function shift(n){month+=n;if(month<0){month=11;year--}if(month>11){month=0;year++}selected=null;render()}
+$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js");
+</script></body></html>
